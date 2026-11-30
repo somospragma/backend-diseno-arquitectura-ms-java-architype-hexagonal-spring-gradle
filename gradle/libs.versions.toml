@@ -37,7 +37,7 @@ boot-starter-data-redis = { module = "org.springframework.boot:spring-boot-start
 caffeine = { module = "com.github.ben-manes.caffeine:caffeine" }
 
 # AWS SDK v2 (Dynamo, SQS, SNS) — clientes sincronos
-awssdk-bom = { module = "software.amazon.awssdk:bom", version = "2.59.9" }
+awssdk-bom = { module = "software.amazon.awssdk:bom", version = "2.59.10" }
 awssdk-dynamodb = { module = "software.amazon.awssdk:dynamodb" }
 awssdk-dynamodb-enhanced = { module = "software.amazon.awssdk:dynamodb-enhanced" }
 awssdk-sqs = { module = "software.amazon.awssdk:sqs" }
@@ -89,8 +89,8 @@ resilience4j-micrometer = { module = "io.github.resilience4j:resilience4j-microm
 junit-bom = { module = "org.junit:junit-bom", version = "6.1.3" }
 junit-jupiter = { module = "org.junit.jupiter:junit-jupiter" }
 junit-platform-launcher = { module = "org.junit.platform:junit-platform-launcher" }
-mockito-core = { module = "org.mockito:mockito-core", version = "5.24.0" }
-mockito-junit-jupiter = { module = "org.mockito:mockito-junit-jupiter", version = "5.24.0" }
+mockito-core = { module = "org.mockito:mockito-core", version = "5.25.0" }
+mockito-junit-jupiter = { module = "org.mockito:mockito-junit-jupiter", version = "5.25.0" }
 archunit-junit5 = { module = "com.tngtech.archunit:archunit-junit5", version.ref = "archunit" }
 
 # Testcontainers (configurado, ejecutado en CI)
