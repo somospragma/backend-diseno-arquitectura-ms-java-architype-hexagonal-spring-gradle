@@ -1,6 +1,6 @@
 package co.com.pragma.accounts.infrastructure.redis;
 
-import co.com.pragma.accounts.ports.ICacheGateway;
+import co.com.pragma.accounts.ports.accounts.ICacheGateway;
 import java.time.Duration;
 import java.util.Optional;
 import lombok.RequiredArgsConstructor;

@@ -1,6 +1,6 @@
 package co.com.pragma.accounts.infrastructure.entrypoint;
 
-import co.com.pragma.accounts.usecase.SearchAccountsUseCase;
+import co.com.pragma.accounts.usecase.accounts.SearchAccountsUseCase;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;

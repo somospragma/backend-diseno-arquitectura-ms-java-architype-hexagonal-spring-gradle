@@ -1,9 +1,9 @@
 package co.com.pragma.accounts.infrastructure.kafka;
 
-import co.com.pragma.accounts.model.AccountEvent;
+import co.com.pragma.accounts.model.accounts.AccountEvent;
 import co.com.pragma.accounts.model.exception.ErrorCatalog;
 import co.com.pragma.accounts.model.exception.TechnicalException;
-import co.com.pragma.accounts.ports.IEventStreamPublisher;
+import co.com.pragma.accounts.ports.accounts.IEventStreamPublisher;
 import java.util.concurrent.ExecutionException;
 import lombok.RequiredArgsConstructor;
 import org.apache.kafka.clients.producer.ProducerRecord;

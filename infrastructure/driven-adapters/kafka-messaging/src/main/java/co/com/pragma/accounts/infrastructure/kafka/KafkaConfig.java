@@ -1,6 +1,6 @@
 package co.com.pragma.accounts.infrastructure.kafka;
 
-import co.com.pragma.accounts.ports.IIdempotencyStore;
+import co.com.pragma.accounts.ports.accounts.IIdempotencyStore;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.function.Consumer;

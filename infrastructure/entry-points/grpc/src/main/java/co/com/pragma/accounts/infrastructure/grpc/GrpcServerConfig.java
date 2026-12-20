@@ -1,6 +1,6 @@
 package co.com.pragma.accounts.infrastructure.grpc;
 
-import co.com.pragma.accounts.usecase.GetAccountUseCase;
+import co.com.pragma.accounts.usecase.accounts.GetAccountUseCase;
 import io.grpc.Server;
 import io.grpc.ServerBuilder;
 import java.io.IOException;

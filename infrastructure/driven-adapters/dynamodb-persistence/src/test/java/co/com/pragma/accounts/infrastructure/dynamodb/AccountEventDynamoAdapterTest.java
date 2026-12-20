@@ -6,7 +6,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import co.com.pragma.accounts.model.AccountEvent;
+import co.com.pragma.accounts.model.accounts.AccountEvent;
 import java.time.Instant;
 import java.util.List;
 import org.junit.jupiter.api.Test;
@@ -48,9 +48,8 @@ class AccountEventDynamoAdapterTest {
         DynamoDbTable<AccountEventItem> table = mock(DynamoDbTable.class);
         AccountEventDynamoAdapter adapter = new AccountEventDynamoAdapter(table);
 
-        adapter.append(AccountEvent.builder()
-            .accountId("acc-1").eventId("ev-2").type("UPDATED")
-            .occurredAt(Instant.parse("2026-01-02T00:00:00Z")).build());
+        adapter.append(new AccountEvent(
+            "acc-1", "ev-2", "UPDATED", Instant.parse("2026-01-02T00:00:00Z")));
 
         verify(table).putItem(any(AccountEventItem.class));
     }

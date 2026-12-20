@@ -7,8 +7,10 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 import co.com.pragma.accounts.grpc.v1.AccountServiceGrpc;
-import co.com.pragma.accounts.model.Account;
-import co.com.pragma.accounts.usecase.GetAccountUseCase;
+import co.com.pragma.accounts.model.accounts.account.Account;
+import co.com.pragma.accounts.model.accounts.account.AccountId;
+import co.com.pragma.accounts.model.accounts.account.AccountStatus;
+import co.com.pragma.accounts.usecase.accounts.GetAccountUseCase;
 import io.grpc.ManagedChannel;
 import io.grpc.Server;
 import io.grpc.inprocess.InProcessChannelBuilder;
@@ -42,6 +44,10 @@ class AccountGrpcIntegrationTest {
         client = new AccountGrpcClientAdapter(AccountServiceGrpc.newBlockingStub(channel));
     }
 
+    private static Account account(String id, String holder, AccountStatus status) {
+        return Account.restore(AccountId.of(id), holder, null, "SAVINGS", null, status, null);
+    }
+
     @AfterEach
     void tearDown() {
         channel.shutdownNow();
@@ -51,22 +57,25 @@ class AccountGrpcIntegrationTest {
     @Test
     void unaryGetAccountShouldRoundTrip() {
         when(getAccountUseCase.execute("acc-1")).thenReturn(
-            Account.builder().id("acc-1").holderName("Ada").accountType("SAVINGS").status("ACTIVE").build());
+            account("acc-1", "Ada", AccountStatus.ACTIVE));
 
         Account result = client.getAccount("acc-1");
 
-        assertThat(result.getId()).isEqualTo("acc-1");
+        assertThat(result.getId().value()).isEqualTo("acc-1");
         assertThat(result.getHolderName()).isEqualTo("Ada");
+        assertThat(result.getAccountType()).isEqualTo("SAVINGS");
+        assertThat(result.getStatus()).isEqualTo(AccountStatus.ACTIVE);
     }
 
     @Test
     void serverStreamingListAccountsShouldRoundTrip() {
         when(getAccountUseCase.findAll(eq(0), anyInt())).thenReturn(List.of(
-            Account.builder().id("acc-1").status("ACTIVE").build(),
-            Account.builder().id("acc-2").status("ACTIVE").build()));
+            account("acc-1", "Ada", AccountStatus.ACTIVE),
+            account("acc-2", "Bob", null)));
 
         List<Account> result = client.listAccounts(10);
 
         assertThat(result).hasSize(2);
+        assertThat(result.get(1).getStatus()).isNull();
     }
 }

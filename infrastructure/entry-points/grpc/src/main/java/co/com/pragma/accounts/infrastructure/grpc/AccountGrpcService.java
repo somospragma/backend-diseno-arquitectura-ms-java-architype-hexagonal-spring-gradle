@@ -4,8 +4,8 @@ import co.com.pragma.accounts.grpc.v1.AccountReply;
 import co.com.pragma.accounts.grpc.v1.AccountServiceGrpc;
 import co.com.pragma.accounts.grpc.v1.GetAccountRequest;
 import co.com.pragma.accounts.grpc.v1.ListAccountsRequest;
-import co.com.pragma.accounts.model.Account;
-import co.com.pragma.accounts.usecase.GetAccountUseCase;
+import co.com.pragma.accounts.model.accounts.account.Account;
+import co.com.pragma.accounts.usecase.accounts.GetAccountUseCase;
 import io.grpc.stub.StreamObserver;
 import lombok.RequiredArgsConstructor;
 
@@ -48,10 +48,10 @@ public class AccountGrpcService extends AccountServiceGrpc.AccountServiceImplBas
 
     private AccountReply toReply(Account account) {
         return AccountReply.newBuilder()
-            .setId(nullToEmpty(account.getId()))
+            .setId(account.getId().value())
             .setHolderName(nullToEmpty(account.getHolderName()))
             .setAccountType(nullToEmpty(account.getAccountType()))
-            .setStatus(nullToEmpty(account.getStatus()))
+            .setStatus(account.getStatus() == null ? "" : account.getStatus().name())
             .build();
     }
 

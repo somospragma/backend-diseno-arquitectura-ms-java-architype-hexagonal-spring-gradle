@@ -16,17 +16,23 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import co.com.pragma.accounts.model.Account;
-import co.com.pragma.accounts.model.AccountNotFoundException;
-import co.com.pragma.accounts.model.AccountSearchCriteria;
-import co.com.pragma.accounts.model.CreditScore;
-import co.com.pragma.accounts.usecase.CreateAccountUseCase;
-import co.com.pragma.accounts.usecase.DeleteAccountUseCase;
-import co.com.pragma.accounts.usecase.GetAccountUseCase;
-import co.com.pragma.accounts.usecase.GetCreditScoreUseCase;
-import co.com.pragma.accounts.usecase.PatchAccountUseCase;
-import co.com.pragma.accounts.usecase.SearchAccountsUseCase;
-import co.com.pragma.accounts.usecase.UpdateAccountUseCase;
+import co.com.pragma.accounts.model.accounts.AccountCommand;
+import co.com.pragma.accounts.model.accounts.AccountPatchCommand;
+import co.com.pragma.accounts.model.accounts.account.Account;
+import co.com.pragma.accounts.model.accounts.account.AccountId;
+import co.com.pragma.accounts.model.accounts.account.AccountStatus;
+import co.com.pragma.accounts.model.accounts.account.EmailAddress;
+import co.com.pragma.accounts.model.accounts.account.Money;
+import co.com.pragma.accounts.model.accounts.AccountNotFoundException;
+import co.com.pragma.accounts.model.accounts.AccountSearchCriteria;
+import co.com.pragma.accounts.model.accounts.CreditScore;
+import co.com.pragma.accounts.usecase.accounts.CreateAccountUseCase;
+import co.com.pragma.accounts.usecase.accounts.DeleteAccountUseCase;
+import co.com.pragma.accounts.usecase.accounts.GetAccountUseCase;
+import co.com.pragma.accounts.usecase.accounts.GetCreditScoreUseCase;
+import co.com.pragma.accounts.usecase.accounts.PatchAccountUseCase;
+import co.com.pragma.accounts.usecase.accounts.SearchAccountsUseCase;
+import co.com.pragma.accounts.usecase.accounts.UpdateAccountUseCase;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -78,20 +84,17 @@ class AccountControllerTest {
     private GetCreditScoreUseCase getCreditScoreUseCase;
 
     private Account account(String id) {
-        return Account.builder()
-            .id(id)
-            .holderName("Jane Doe")
-            .email("jane@example.com")
-            .accountType("SAVINGS")
-            .balance(BigDecimal.TEN)
-            .status("ACTIVE")
-            .createdAt(LocalDateTime.now())
-            .build();
+        return account(id, AccountStatus.ACTIVE);
+    }
+
+    private Account account(String id, AccountStatus status) {
+        return Account.restore(AccountId.of(id), "Jane Doe", EmailAddress.of("jane@example.com"),
+            "SAVINGS", Money.of(BigDecimal.TEN), status, LocalDateTime.now());
     }
 
     @Test
     void shouldCreateAccountReturning201AndMaskedEmail() throws Exception {
-        when(createAccountUseCase.execute(any(Account.class))).thenReturn(account("acc-1"));
+        when(createAccountUseCase.execute(any(AccountCommand.class))).thenReturn(account("acc-1"));
 
         mockMvc.perform(post("/api/v1/accounts")
                 .contentType(MediaType.APPLICATION_JSON)
@@ -164,7 +167,7 @@ class AccountControllerTest {
 
     @Test
     void shouldReplaceAccountWithPut() throws Exception {
-        when(updateAccountUseCase.execute(eq("acc-1"), any(Account.class)))
+        when(updateAccountUseCase.execute(eq("acc-1"), any(AccountCommand.class)))
             .thenReturn(account("acc-1"));
 
         mockMvc.perform(put("/api/v1/accounts/{id}", "acc-1")
@@ -173,14 +176,13 @@ class AccountControllerTest {
                     new AccountRequest("Jane Doe", "jane@example.com", "SAVINGS", BigDecimal.TEN))))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.id").value("acc-1"));
-        verify(updateAccountUseCase).execute(eq("acc-1"), any(Account.class));
+        verify(updateAccountUseCase).execute(eq("acc-1"), any(AccountCommand.class));
     }
 
     @Test
     void shouldPatchAccount() throws Exception {
-        Account patched = account("acc-1");
-        patched.setStatus("FROZEN");
-        when(patchAccountUseCase.execute(eq("acc-1"), any(Account.class))).thenReturn(patched);
+        Account patched = account("acc-1", AccountStatus.FROZEN);
+        when(patchAccountUseCase.execute(eq("acc-1"), any(AccountPatchCommand.class))).thenReturn(patched);
 
         mockMvc.perform(patch("/api/v1/accounts/{id}", "acc-1")
                 .contentType(MediaType.APPLICATION_JSON)

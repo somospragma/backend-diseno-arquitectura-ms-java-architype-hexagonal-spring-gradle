@@ -1,6 +1,6 @@
 package co.com.pragma.accounts.infrastructure.sqs;
 
-import co.com.pragma.accounts.ports.IIdempotencyStore;
+import co.com.pragma.accounts.ports.accounts.IIdempotencyStore;
 import java.time.Duration;
 import java.util.List;
 import java.util.concurrent.ExecutorService;

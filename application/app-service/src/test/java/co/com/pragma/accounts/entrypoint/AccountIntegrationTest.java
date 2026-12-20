@@ -87,4 +87,36 @@ class AccountIntegrationTest {
             .andExpect(status().isBadRequest())
             .andExpect(jsonPath("$.code").value("ACC-400-001"));
     }
+    @Test
+    void shouldPatchStatusAndRejectUnknownStatusWith400() throws Exception {
+        String id = createAccount();
+
+        mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch("/api/v1/accounts/{id}", id)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"status\":\"FROZEN\"}"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.status").value("FROZEN"));
+
+        mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch("/api/v1/accounts/{id}", id)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"status\":\"WEIRD\"}"))
+            .andExpect(status().isBadRequest())
+            .andExpect(jsonPath("$.code").value("ACC-400-001"));
+    }
+
+    @Test
+    void shouldReplaceAccountWithPutKeepingStatus() throws Exception {
+        String id = createAccount();
+        String body = """
+            {"holderName":"Jane Roe","email":"roe@example.com","accountType":"CHECKING","initialBalance":12.5}
+            """;
+
+        mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put("/api/v1/accounts/{id}", id)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(body))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.holderName").value("Jane Roe"))
+            .andExpect(jsonPath("$.status").value("ACTIVE"))
+            .andExpect(jsonPath("$.balance").value(12.5));
+    }
 }
