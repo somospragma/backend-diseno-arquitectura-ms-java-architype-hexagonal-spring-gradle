@@ -58,9 +58,10 @@ class AccountIntegrationTest {
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.holderName").value("Jane Doe"));
 
-        mockMvc.perform(get("/api/v1/accounts").param("size", "5"))
+        // Otros tests comparten la base en memoria: el listado no garantiza que la cuenta nueva sea la primera.
+        mockMvc.perform(get("/api/v1/accounts").param("size", "100"))
             .andExpect(status().isOk())
-            .andExpect(jsonPath("$[0].id").value(id));
+            .andExpect(jsonPath("$[*].id", org.hamcrest.Matchers.hasItem(id)));
 
         mockMvc.perform(delete("/api/v1/accounts/{id}", id))
             .andExpect(status().isNoContent());

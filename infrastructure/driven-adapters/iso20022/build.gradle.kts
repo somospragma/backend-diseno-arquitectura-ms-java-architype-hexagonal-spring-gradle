@@ -14,7 +14,12 @@ dependencies {
     implementation(project(":domain:ports"))
     implementation(libs.boot.starter)
     // Modelo de mensajes ISO 20022 (Apache-2.0). Version en gradle/libs.versions.toml.
-    implementation(libs.prowide.iso20022)
+    // Prowide trae com.sun.xml.bind:jaxb-impl/jaxb-core y Spring MVC ya trae la implementacion de Glassfish:
+    // dos jaxb-core-4.0.x.jar con el mismo nombre rompen el bootJar (duplicate entry). Se usa una sola: Glassfish.
+    implementation(libs.prowide.iso20022) {
+        exclude(group = "com.sun.xml.bind")
+    }
+    runtimeOnly("org.glassfish.jaxb:jaxb-runtime")
 
     testImplementation(platform(libs.junit.bom))
     testImplementation(libs.boot.starter.test)

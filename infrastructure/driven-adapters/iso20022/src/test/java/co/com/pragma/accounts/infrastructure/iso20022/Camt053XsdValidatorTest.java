@@ -74,7 +74,7 @@ class Camt053XsdValidatorTest {
     @ParameterizedTest
     @EnumSource(Camt053Version.class)
     void shouldRejectADocumentWithoutMsgId(Camt053Version version) {
-        String xml = validXml(version).replaceAll("<MsgId>[^<]*</MsgId>", "");
+        String xml = validXml(version).replaceAll("<(\\w+:)?MsgId>[^<]*</(\\w+:)?MsgId>", "");
         assertThat(xml).doesNotContain("MsgId");
         assertThatThrownBy(() -> new Camt053XsdValidator(version).validate(xml)).isInstanceOf(TechnicalException.class);
     }
@@ -98,8 +98,8 @@ class Camt053XsdValidatorTest {
     @ParameterizedTest
     @EnumSource(Camt053Version.class)
     void shouldRejectADocumentWithoutBalance(Camt053Version version) {
-        String xml = validXml(version).replaceAll("(?s)<Bal>.*</Bal>", "");
-        assertThat(xml).doesNotContain("<Bal>");
+        String xml = validXml(version).replaceAll("(?s)<(\\w+:)?Bal>.*</(\\w+:)?Bal>", "");
+        assertThat(xml).doesNotContain("Bal>");
         assertThatThrownBy(() -> new Camt053XsdValidator(version).validate(xml)).isInstanceOf(TechnicalException.class);
     }
 }
