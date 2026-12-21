@@ -1,0 +1,14 @@
+source: ISO 20022 Message Definitions, archive Bank-to-Customer Cash Management 2024/2025 (v13) y 2018/2019 (v08)
+url: https://www.iso20022.org/iso-20022-message-definitions
+license: Esquemas publicos de ISO 20022 (iso20022.org); se versionan sin modificar
+files:
+  - message: camt.053.001.13
+    version: 13
+    archive: Bank-to-Customer Cash Management 2024/2025
+    local: camt.053.001.13.xsd
+    sha256: 0b2fb63eb1bc61a62fac95af8d4033d28475ed3c92379268a66064807de0c3b1
+  - message: camt.053.001.08
+    version: 08
+    archive: Bank-to-Customer Cash Management 2018/2019
+    local: camt.053.001.08.xsd
+    sha256: 338e9cb0c9989b5181802a7b773eece070d6815fc9d6483ac0579117bc24ccba

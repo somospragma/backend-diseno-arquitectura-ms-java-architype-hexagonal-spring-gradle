@@ -7,7 +7,8 @@ import static org.springframework.test.web.client.match.MockRestRequestMatchers.
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withServerError;
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withSuccess;
 
-import co.com.pragma.accounts.model.CreditScore;
+import co.com.pragma.accounts.model.accounts.CreditScore;
+import co.com.pragma.accounts.model.accounts.account.AccountId;
 import co.com.pragma.accounts.model.exception.TechnicalException;
 import io.github.resilience4j.bulkhead.BulkheadRegistry;
 import io.github.resilience4j.circuitbreaker.CircuitBreakerRegistry;
@@ -58,7 +59,7 @@ class CreditScoreAdapterTest {
                 "{\"accountId\":\"acc-1\",\"score\":730,\"band\":\"GOOD\"}",
                 MediaType.APPLICATION_JSON));
 
-        CreditScore result = adapter.getScore("acc-1");
+        CreditScore result = adapter.getScore(AccountId.of("acc-1"));
 
         assertThat(result.score()).isEqualTo(730);
         assertThat(result.band()).isEqualTo("GOOD");
@@ -70,7 +71,7 @@ class CreditScoreAdapterTest {
         server.expect(requestTo("http://credit-score.test/api/v1/scores/acc-2"))
             .andRespond(withServerError());
 
-        assertThatThrownBy(() -> adapter.getScore("acc-2"))
+        assertThatThrownBy(() -> adapter.getScore(AccountId.of("acc-2")))
             .isInstanceOf(TechnicalException.class);
     }
 }

@@ -17,6 +17,9 @@ dependencies {
     implementation(project(":infrastructure:entry-points:rest"))
     implementation(project(":infrastructure:entry-points:grpc"))
     implementation(project(":infrastructure:helpers"))
+    // Perfiles opcionales: se componen SOLO si el modulo existe (profile:bian / profile:iso20022).
+    findProject(":infrastructure:entry-points:bian-api")?.let { implementation(it) }
+    findProject(":infrastructure:driven-adapters:iso20022")?.let { implementation(it) }
 
     implementation(libs.boot.starter.web)
     implementation(libs.boot.starter.jpa)
@@ -37,7 +40,7 @@ dependencies {
 
 tasks.register<Test>("architectureTest") {
     useJUnitPlatform()
-    include("**/HexagonalArchitectureTest.class")
+    include("**/HexagonalArchitectureTest.class", "**/DddArchitectureTest.class")
 }
 
 tasks.named("build") {

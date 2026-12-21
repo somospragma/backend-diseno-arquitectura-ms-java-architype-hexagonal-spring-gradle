@@ -1,9 +1,10 @@
 package co.com.pragma.accounts.infrastructure.client;
 
-import co.com.pragma.accounts.model.CreditScore;
+import co.com.pragma.accounts.model.accounts.CreditScore;
+import co.com.pragma.accounts.model.accounts.account.AccountId;
 import co.com.pragma.accounts.model.exception.ErrorCatalog;
 import co.com.pragma.accounts.model.exception.TechnicalException;
-import co.com.pragma.accounts.ports.ICreditScoreGateway;
+import co.com.pragma.accounts.ports.accounts.ICreditScoreGateway;
 import io.github.resilience4j.bulkhead.Bulkhead;
 import io.github.resilience4j.bulkhead.BulkheadRegistry;
 import io.github.resilience4j.circuitbreaker.CircuitBreaker;
@@ -35,14 +36,14 @@ public class CreditScoreAdapter implements ICreditScoreGateway {
     private final BulkheadRegistry bulkheadRegistry;
 
     @Override
-    public CreditScore getScore(String accountId) {
+    public CreditScore getScore(AccountId accountId) {
         CircuitBreaker cb = circuitBreakerRegistry.circuitBreaker(INSTANCE);
         Retry retry = retryRegistry.retry(INSTANCE);
         Bulkhead bulkhead = bulkheadRegistry.bulkhead(INSTANCE);
 
         Supplier<CreditScore> call = () -> {
             CreditScoreDto dto = creditScoreRestClient.get()
-                .uri("/api/v1/scores/{id}", accountId)
+                .uri("/api/v1/scores/{id}", accountId.value())
                 .retrieve()
                 .body(CreditScoreDto.class);
             if (dto == null) {

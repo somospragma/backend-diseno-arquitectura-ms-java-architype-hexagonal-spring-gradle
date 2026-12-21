@@ -8,3 +8,6 @@ build-cache/
 .env
 *.log
 .DS_Store
+
+# jqwik (property-based testing): base de datos de casos fallidos reproducibles
+.jqwik-database

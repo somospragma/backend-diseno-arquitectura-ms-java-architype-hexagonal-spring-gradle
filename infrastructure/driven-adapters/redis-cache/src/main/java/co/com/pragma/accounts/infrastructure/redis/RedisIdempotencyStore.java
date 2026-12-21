@@ -1,6 +1,6 @@
 package co.com.pragma.accounts.infrastructure.redis;
 
-import co.com.pragma.accounts.ports.IIdempotencyStore;
+import co.com.pragma.accounts.ports.accounts.IIdempotencyStore;
 import java.time.Duration;
 import lombok.RequiredArgsConstructor;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;

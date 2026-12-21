@@ -1,13 +1,13 @@
 package co.com.pragma.accounts.infrastructure.entrypoint;
 
-import co.com.pragma.accounts.model.Account;
-import co.com.pragma.accounts.model.CreditScore;
-import co.com.pragma.accounts.usecase.CreateAccountUseCase;
-import co.com.pragma.accounts.usecase.DeleteAccountUseCase;
-import co.com.pragma.accounts.usecase.GetAccountUseCase;
-import co.com.pragma.accounts.usecase.GetCreditScoreUseCase;
-import co.com.pragma.accounts.usecase.PatchAccountUseCase;
-import co.com.pragma.accounts.usecase.UpdateAccountUseCase;
+import co.com.pragma.accounts.model.accounts.account.Account;
+import co.com.pragma.accounts.model.accounts.CreditScore;
+import co.com.pragma.accounts.usecase.accounts.CreateAccountUseCase;
+import co.com.pragma.accounts.usecase.accounts.DeleteAccountUseCase;
+import co.com.pragma.accounts.usecase.accounts.GetAccountUseCase;
+import co.com.pragma.accounts.usecase.accounts.GetCreditScoreUseCase;
+import co.com.pragma.accounts.usecase.accounts.PatchAccountUseCase;
+import co.com.pragma.accounts.usecase.accounts.UpdateAccountUseCase;
 import jakarta.validation.Valid;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
@@ -48,7 +48,7 @@ public class AccountController {
 
     @PostMapping
     public ResponseEntity<AccountResponse> create(@Valid @RequestBody AccountRequest request) {
-        Account created = createAccountUseCase.execute(accountRestMapper.toModel(request));
+        Account created = createAccountUseCase.execute(accountRestMapper.toCommand(request));
         return ResponseEntity.status(HttpStatus.CREATED).body(accountRestMapper.toResponse(created));
     }
 
@@ -79,7 +79,7 @@ public class AccountController {
     @PutMapping("/{id}")
     public ResponseEntity<AccountResponse> update(
             @PathVariable String id, @Valid @RequestBody AccountRequest request) {
-        Account updated = updateAccountUseCase.execute(id, accountRestMapper.toModel(request));
+        Account updated = updateAccountUseCase.execute(id, accountRestMapper.toCommand(request));
         return ResponseEntity.ok(accountRestMapper.toResponse(updated));
     }
 
@@ -87,7 +87,7 @@ public class AccountController {
     @PatchMapping("/{id}")
     public ResponseEntity<AccountResponse> patch(
             @PathVariable String id, @Valid @RequestBody AccountPatchRequest request) {
-        Account patched = patchAccountUseCase.execute(id, accountRestMapper.toModel(request));
+        Account patched = patchAccountUseCase.execute(id, accountRestMapper.toPatchCommand(request));
         return ResponseEntity.ok(accountRestMapper.toResponse(patched));
     }
 

@@ -6,7 +6,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
-import co.com.pragma.accounts.model.AccountEvent;
+import co.com.pragma.accounts.model.accounts.AccountEvent;
 import co.com.pragma.accounts.model.exception.TechnicalException;
 import java.time.Instant;
 import org.junit.jupiter.api.Test;
@@ -18,9 +18,8 @@ import software.amazon.awssdk.services.sqs.model.SendMessageResponse;
 class SqsEventPublisherTest {
 
     private AccountEvent event() {
-        return AccountEvent.builder()
-            .accountId("acc-1").eventId("ev-1").type("CREATED")
-            .occurredAt(Instant.parse("2026-01-01T00:00:00Z")).build();
+        return new AccountEvent(
+            "acc-1", "ev-1", "CREATED", Instant.parse("2026-01-01T00:00:00Z"));
     }
 
     private EventPublisherProperties props() {

@@ -12,6 +12,11 @@ pitest-junit5 = "1.2.1"
 sonarqube = "7.6.0.18749"
 owasp-dependencycheck = "13.0.0"
 
+jqwik = "1.10.2"
+# pw-iso20022 SRU2025-10.4.0: verificada en Maven Central; su jar contiene MxCamt05300113 y MxCamt05300108 (camt.053 v13 y v08). Misma version en Gradle y Maven.
+# Si CI no la resuelve, actualizar a la ultima SRU de https://central.sonatype.com/artifact/com.prowidesoftware/pw-iso20022
+prowide-iso20022 = "SRU2025-10.4.0"
+
 [libraries]
 # Spring Boot starters (imperativos / MVC)
 boot-starter = { module = "org.springframework.boot:spring-boot-starter" }
@@ -92,6 +97,12 @@ junit-platform-launcher = { module = "org.junit.platform:junit-platform-launcher
 mockito-core = { module = "org.mockito:mockito-core", version = "5.24.0" }
 mockito-junit-jupiter = { module = "org.mockito:mockito-junit-jupiter", version = "5.24.0" }
 archunit-junit5 = { module = "com.tngtech.archunit:archunit-junit5", version.ref = "archunit" }
+# Property-based testing (jqwik, motor JUnit Platform)
+jqwik = { module = "net.jqwik:jqwik", version.ref = "jqwik" }
+# Perfil ISO 20022 (modelo de mensajes camt.053.001.08)
+prowide-iso20022 = { module = "com.prowidesoftware:pw-iso20022", version.ref = "prowide-iso20022" }
+# Perfil BIAN: lectura de OpenAPI/AsyncAPI (YAML) en los tests de contrato
+snakeyaml = { module = "org.yaml:snakeyaml", version = "2.4" }
 
 # Testcontainers (configurado, ejecutado en CI)
 testcontainers-bom = { module = "org.testcontainers:testcontainers-bom", version = "2.0.5" }

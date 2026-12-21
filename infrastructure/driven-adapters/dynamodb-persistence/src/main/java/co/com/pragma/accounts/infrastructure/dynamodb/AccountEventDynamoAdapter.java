@@ -1,7 +1,7 @@
 package co.com.pragma.accounts.infrastructure.dynamodb;
 
-import co.com.pragma.accounts.model.AccountEvent;
-import co.com.pragma.accounts.ports.IAccountEventGateway;
+import co.com.pragma.accounts.model.accounts.AccountEvent;
+import co.com.pragma.accounts.ports.accounts.IAccountEventGateway;
 import java.time.Instant;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
@@ -52,11 +52,10 @@ public class AccountEventDynamoAdapter implements IAccountEventGateway {
     }
 
     private AccountEvent toModel(AccountEventItem item) {
-        return AccountEvent.builder()
-            .accountId(item.getAccountId())
-            .eventId(item.getEventId())
-            .type(item.getType())
-            .occurredAt(Instant.parse(item.getOccurredAt()))
-            .build();
+        return new AccountEvent(
+            item.getAccountId(),
+            item.getEventId(),
+            item.getType(),
+            Instant.parse(item.getOccurredAt()));
     }
 }

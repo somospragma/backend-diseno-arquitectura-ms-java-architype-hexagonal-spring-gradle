@@ -5,7 +5,7 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 
-import co.com.pragma.accounts.ports.IIdempotencyStore;
+import co.com.pragma.accounts.ports.accounts.IIdempotencyStore;
 import java.time.Duration;
 import java.util.function.Consumer;
 import org.apache.kafka.clients.consumer.ConsumerRecord;

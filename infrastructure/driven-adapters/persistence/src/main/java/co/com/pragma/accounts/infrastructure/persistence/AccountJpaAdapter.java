@@ -1,39 +1,36 @@
 package co.com.pragma.accounts.infrastructure.persistence;
 
-import co.com.pragma.accounts.model.Account;
-import co.com.pragma.accounts.model.AccountSearchCriteria;
-import co.com.pragma.accounts.ports.IAccountGateway;
+import co.com.pragma.accounts.model.accounts.AccountSearchCriteria;
+import co.com.pragma.accounts.model.accounts.account.Account;
+import co.com.pragma.accounts.model.accounts.account.AccountId;
+import co.com.pragma.accounts.ports.accounts.IAccountRepository;
 import java.util.List;
 import java.util.Optional;
-import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Repository;
 
 /**
- * Adapter de persistencia JPA que implementa el puerto IAccountGateway.
- * Asigna id (UUID) al crear si no viene, y expone la paginacion con tope
- * mediante Pageable (nunca findAll() sin limite).
+ * Adapter de persistencia JPA que implementa el puerto IAccountRepository.
+ * El id lo asigna el dominio (AccountId.generate) al abrir la cuenta. Expone
+ * la paginacion con tope mediante Pageable (nunca findAll() sin limite).
  */
 @Repository
 @RequiredArgsConstructor
-public class AccountJpaAdapter implements IAccountGateway {
+public class AccountJpaAdapter implements IAccountRepository {
 
     private final AccountJpaRepository repository;
     private final AccountEntityMapper mapper;
 
     @Override
     public Account save(Account account) {
-        if (account.getId() == null || account.getId().isBlank()) {
-            account.setId(UUID.randomUUID().toString());
-        }
         AccountEntity saved = repository.save(mapper.toEntity(account));
         return mapper.toModel(saved);
     }
 
     @Override
-    public Optional<Account> findById(String id) {
-        return repository.findById(id).map(mapper::toModel);
+    public Optional<Account> findById(AccountId id) {
+        return repository.findById(id.value()).map(mapper::toModel);
     }
 
     @Override
@@ -44,13 +41,13 @@ public class AccountJpaAdapter implements IAccountGateway {
     }
 
     @Override
-    public void deleteById(String id) {
-        repository.deleteById(id);
+    public void deleteById(AccountId id) {
+        repository.deleteById(id.value());
     }
 
     @Override
-    public boolean existsById(String id) {
-        return repository.existsById(id);
+    public boolean existsById(AccountId id) {
+        return repository.existsById(id.value());
     }
 
     @Override

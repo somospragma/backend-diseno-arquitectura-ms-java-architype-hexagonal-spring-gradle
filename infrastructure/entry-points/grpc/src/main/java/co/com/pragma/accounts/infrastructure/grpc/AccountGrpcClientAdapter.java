@@ -4,11 +4,13 @@ import co.com.pragma.accounts.grpc.v1.AccountReply;
 import co.com.pragma.accounts.grpc.v1.AccountServiceGrpc;
 import co.com.pragma.accounts.grpc.v1.GetAccountRequest;
 import co.com.pragma.accounts.grpc.v1.ListAccountsRequest;
-import co.com.pragma.accounts.model.Account;
+import co.com.pragma.accounts.model.accounts.account.Account;
+import co.com.pragma.accounts.model.accounts.account.AccountId;
+import co.com.pragma.accounts.model.accounts.account.AccountStatus;
 import co.com.pragma.accounts.model.exception.DomainException;
 import co.com.pragma.accounts.model.exception.ErrorCatalog;
 import co.com.pragma.accounts.model.exception.TechnicalException;
-import co.com.pragma.accounts.ports.IExternalAccountGateway;
+import co.com.pragma.accounts.ports.accounts.IExternalAccountGateway;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
@@ -57,11 +59,14 @@ public class AccountGrpcClientAdapter implements IExternalAccountGateway {
     }
 
     private Account toModel(AccountReply reply) {
-        return Account.builder()
-            .id(reply.getId())
-            .holderName(reply.getHolderName())
-            .accountType(reply.getAccountType())
-            .status(reply.getStatus())
-            .build();
+        // El contrato gRPC solo expone un subconjunto: email, saldo y fecha quedan nulos.
+        return Account.restore(
+            AccountId.of(reply.getId()),
+            reply.getHolderName(),
+            null,
+            reply.getAccountType(),
+            null,
+            reply.getStatus().isBlank() ? null : AccountStatus.parse(reply.getStatus()),
+            null);
     }
 }

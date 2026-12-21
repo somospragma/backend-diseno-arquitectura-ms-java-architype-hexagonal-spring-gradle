@@ -1,6 +1,6 @@
 package co.com.pragma.accounts.infrastructure.sqs;
 
-import co.com.pragma.accounts.ports.IIdempotencyStore;
+import co.com.pragma.accounts.ports.accounts.IIdempotencyStore;
 import java.net.URI;
 import java.util.function.Consumer;
 import org.springframework.beans.factory.annotation.Value;

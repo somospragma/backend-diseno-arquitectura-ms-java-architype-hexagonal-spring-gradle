@@ -35,13 +35,17 @@ subprojects {
     }
 
     val catalog = rootProject.the<VersionCatalogsExtension>().named("libs")
+    val isDomainModel = path == ":domain:model"
 
     dependencies {
-        add("compileOnly", catalog.findLibrary("lombok").get())
-        add("annotationProcessor", catalog.findLibrary("lombok").get())
+        // domain/model es Java puro: SIN Lombok (el dominio no usa @Data/@Builder/@Setter).
+        if (!isDomainModel) {
+            add("compileOnly", catalog.findLibrary("lombok").get())
+            add("annotationProcessor", catalog.findLibrary("lombok").get())
+            add("testCompileOnly", catalog.findLibrary("lombok").get())
+            add("testAnnotationProcessor", catalog.findLibrary("lombok").get())
+        }
         add("annotationProcessor", catalog.findLibrary("mapstruct-processor").get())
-        add("testCompileOnly", catalog.findLibrary("lombok").get())
-        add("testAnnotationProcessor", catalog.findLibrary("lombok").get())
 
         // Parches de seguridad (CVE) de transitivas no gestionadas por el BOM de Boot.
         // Un constraint solo fija la version si la libreria ya llega al grafo del modulo.
@@ -83,6 +87,8 @@ subprojects {
     extensions.configure<PitestPluginExtension>("pitest") {
         targetClasses.set(setOf("co.com.pragma.accounts.usecase.*", "co.com.pragma.accounts.model.*"))
         targetTests.set(setOf("co.com.pragma.accounts.usecase.*", "co.com.pragma.accounts.model.*"))
+        // Los tests de propiedades (jqwik) se ejecutan en `test`; PIT corre solo los tests por ejemplo.
+        excludedTestClasses.set(setOf("*PropertiesTest"))
         threads.set(8)
         outputFormats.set(setOf("XML", "HTML"))
         junit5PluginVersion.set(catalog.findVersion("pitest-junit5").get().requiredVersion)

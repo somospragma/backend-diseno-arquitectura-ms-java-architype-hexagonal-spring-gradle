@@ -1,0 +1,7 @@
+# GitGuardian (app de GitHub y ggshield): los tests usan valores sinteticos con forma de secreto
+# (JWT, connection strings, claves de ejemplo) para probar el enmascarado de logs. No son secretos reales.
+# Los secretos reales nunca van en el repo: variables de entorno o Key Vault / Secrets Manager.
+version: 2
+secret:
+  ignored_paths:
+    - "**/src/test/**"

@@ -42,7 +42,16 @@ jobs:
         run: ./gradlew jacocoRootCoverageVerification --no-daemon
       # Mutation testing del dominio (umbral 60%)
       - name: Mutation testing (domain)
-        run: ./gradlew :domain:usecases:pitest --no-daemon
+        run: ./gradlew :domain:model:pitest :domain:usecases:pitest --no-daemon
+      # Perfil BIAN: prueba del script y aplicacion sobre una copia temporal que se compila.
+      - name: Profile BIAN (apply script on a temp copy and compile)
+        run: |
+          python3 -m unittest scripts/test_apply_bian_profile.py
+          python3 scripts/apply-bian-profile.py --root . --check --dry-run
+          rm -rf /tmp/accounts-bian && mkdir /tmp/accounts-bian
+          tar --exclude=./build --exclude='*/build' --exclude=./.gradle --exclude=./.git -cf - . | tar -xf - -C /tmp/accounts-bian
+          python3 scripts/apply-bian-profile.py --root /tmp/accounts-bian
+          (cd /tmp/accounts-bian && ./gradlew compileJava compileTestJava --no-daemon)
       # SCA sobre el jar ejecutable: contiene las dependencias reales de runtime.
       - name: Dependency scan (trivy, HIGH/CRITICAL)
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
@@ -85,7 +94,7 @@ jobs:
           GITLEAKS_VERSION: 8.30.1
           GITLEAKS_SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
         run: |
-          curl -sSfL -o /tmp/gitleaks.tar.gz \
+          curl --proto '=https' --tlsv1.2 -sSfL -o /tmp/gitleaks.tar.gz \
             "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
           echo "${GITLEAKS_SHA256}  /tmp/gitleaks.tar.gz" | sha256sum -c -
           tar -xzf /tmp/gitleaks.tar.gz -C /tmp gitleaks

@@ -1,9 +1,9 @@
 package co.com.pragma.accounts.infrastructure.sns;
 
-import co.com.pragma.accounts.model.AccountEvent;
+import co.com.pragma.accounts.model.accounts.AccountEvent;
 import co.com.pragma.accounts.model.exception.ErrorCatalog;
 import co.com.pragma.accounts.model.exception.TechnicalException;
-import co.com.pragma.accounts.ports.INotificationPublisher;
+import co.com.pragma.accounts.ports.accounts.INotificationPublisher;
 import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;

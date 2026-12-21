@@ -13,8 +13,12 @@ include(
     ":infrastructure:driven-adapters:sns-publisher",
     ":infrastructure:driven-adapters:kafka-messaging",
     ":infrastructure:driven-adapters:sqs-consumer",
+    // profile:iso20022 (opcional, borrable: ver docs/profiles.md)
+    ":infrastructure:driven-adapters:iso20022",
     ":infrastructure:entry-points:rest",
     ":infrastructure:entry-points:grpc",
+    // profile:bian (opcional, borrable: ver docs/profiles.md)
+    ":infrastructure:entry-points:bian-api",
     ":infrastructure:helpers",
     ":application:app-service",
 )

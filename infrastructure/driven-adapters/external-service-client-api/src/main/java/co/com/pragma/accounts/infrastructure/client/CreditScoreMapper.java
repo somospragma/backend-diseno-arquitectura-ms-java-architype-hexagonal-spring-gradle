@@ -1,6 +1,6 @@
 package co.com.pragma.accounts.infrastructure.client;
 
-import co.com.pragma.accounts.model.CreditScore;
+import co.com.pragma.accounts.model.accounts.CreditScore;
 import org.mapstruct.Mapper;
 
 @Mapper(componentModel = "spring")

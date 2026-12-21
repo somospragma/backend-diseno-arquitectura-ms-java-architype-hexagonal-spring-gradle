@@ -1,6 +1,6 @@
 package co.com.pragma.accounts.infrastructure.caffeine;
 
-import co.com.pragma.accounts.ports.ILocalCacheGateway;
+import co.com.pragma.accounts.ports.accounts.ILocalCacheGateway;
 import com.github.benmanes.caffeine.cache.Cache;
 import com.github.benmanes.caffeine.cache.Caffeine;
 import java.time.Duration;

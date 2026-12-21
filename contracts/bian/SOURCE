@@ -1,0 +1,11 @@
+repository: https://github.com/bian-official/public
+license: Apache-2.0
+release: 14.0.0
+commit: d8f05a0ed600c6574f3d3bcaba031997900c03d8
+files:
+  - path: release14.0.0/apis-iso20022_ext-ddd/oas3/yamls/CurrentAccount.yaml
+    local: CurrentAccount.yaml
+    sha256: ecd0a6fe200f885705f4a3d9ac813ac74050f478e24c92a8e7e0f0ccfff06a5f
+  - path: release14.0.0/apis-iso20022_ext-ddd/asyncapi-3.x/yamls/CurrentAccount.yaml
+    local: asyncapi/CurrentAccount.yaml
+    sha256: 30374ffe9611ff3d78eae53ab00de1a004bb287c59f04653a797067030bfe87c
