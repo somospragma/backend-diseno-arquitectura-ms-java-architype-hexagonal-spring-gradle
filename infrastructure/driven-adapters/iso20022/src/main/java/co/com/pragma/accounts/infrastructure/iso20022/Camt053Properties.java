@@ -18,6 +18,9 @@ public class Camt053Properties {
 
     /** Valida en el momento del enlace; lanza IllegalArgumentException si no esta soportada. */
     public void setVersion(String version) {
+        if (version == null) {
+            throw new IllegalArgumentException("iso20022.camt053.version must not be empty");
+        }
         Camt053Version.parse(version);
         this.version = version.trim();
     }

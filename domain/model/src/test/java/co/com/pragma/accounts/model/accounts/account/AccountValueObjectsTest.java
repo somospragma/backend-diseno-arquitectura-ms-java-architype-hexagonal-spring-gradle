@@ -50,7 +50,8 @@ class AccountValueObjectsTest {
         assertEquals(Money.of(new BigDecimal("10")), Money.of(new BigDecimal("10.00")));
         assertEquals(Money.of(new BigDecimal("10")).hashCode(), Money.of(new BigDecimal("10.00")).hashCode());
         assertNotEquals(Money.of(BigDecimal.TEN), Money.of(BigDecimal.ONE));
-        assertNotEquals(Money.of(BigDecimal.TEN), BigDecimal.TEN);
+        Object otherType = BigDecimal.TEN;
+        assertNotEquals(Money.of(BigDecimal.TEN), otherType);
     }
 
     @Test

@@ -1,5 +1,6 @@
 package co.com.pragma.accounts.model.accounts.account;
 
+import org.jspecify.annotations.Nullable;
 import co.com.pragma.accounts.model.accounts.account.event.AccountDeleted;
 import co.com.pragma.accounts.model.accounts.account.event.AccountOpened;
 import co.com.pragma.accounts.model.accounts.account.event.AccountUpdated;
@@ -16,14 +17,15 @@ import java.time.LocalDateTime;
 public final class Account extends AggregateRoot<AccountId> {
 
     private String holderName;
-    private EmailAddress email;
+    private @Nullable EmailAddress email;
     private String accountType;
-    private Money balance;
-    private AccountStatus status;
-    private final LocalDateTime createdAt;
+    private @Nullable Money balance;
+    private @Nullable AccountStatus status;
+    private final @Nullable LocalDateTime createdAt;
 
-    private Account(AccountId id, String holderName, EmailAddress email, String accountType,
-                    Money balance, AccountStatus status, LocalDateTime createdAt) {
+    private Account(AccountId id, String holderName, @Nullable EmailAddress email, String accountType,
+                    @Nullable Money balance, @Nullable AccountStatus status,
+                    @Nullable LocalDateTime createdAt) {
         super(id);
         this.holderName = holderName;
         this.email = email;
@@ -58,9 +60,9 @@ public final class Account extends AggregateRoot<AccountId> {
      * NO valida ni registra eventos; los campos opcionales pueden ser nulos
      * cuando el origen solo conoce un subconjunto (p.ej. respuesta gRPC).
      */
-    public static Account restore(AccountId id, String holderName, EmailAddress email,
-                                  String accountType, Money balance, AccountStatus status,
-                                  LocalDateTime createdAt) {
+    public static Account restore(AccountId id, String holderName, @Nullable EmailAddress email,
+                                  String accountType, @Nullable Money balance,
+                                  @Nullable AccountStatus status, @Nullable LocalDateTime createdAt) {
         return new Account(id, holderName, email, accountType, balance, status, createdAt);
     }
 
@@ -78,8 +80,9 @@ public final class Account extends AggregateRoot<AccountId> {
      * Actualizacion parcial (PATCH): solo aplica los valores no nulos. Registra
      * {@link AccountUpdated}.
      */
-    public void applyPatch(String newHolderName, EmailAddress newEmail, String newAccountType,
-                           Money newBalance, AccountStatus newStatus) {
+    public void applyPatch(@Nullable String newHolderName, @Nullable EmailAddress newEmail,
+                           @Nullable String newAccountType, @Nullable Money newBalance,
+                           @Nullable AccountStatus newStatus) {
         if (newHolderName != null) {
             this.holderName = DomainValidation.requireNonBlank(newHolderName, "holderName");
         }
@@ -107,7 +110,7 @@ public final class Account extends AggregateRoot<AccountId> {
         return holderName;
     }
 
-    public EmailAddress getEmail() {
+    public @Nullable EmailAddress getEmail() {
         return email;
     }
 
@@ -115,26 +118,26 @@ public final class Account extends AggregateRoot<AccountId> {
         return accountType;
     }
 
-    public Money getBalance() {
+    public @Nullable Money getBalance() {
         return balance;
     }
 
-    public AccountStatus getStatus() {
+    public @Nullable AccountStatus getStatus() {
         return status;
     }
 
-    public LocalDateTime getCreatedAt() {
+    public @Nullable LocalDateTime getCreatedAt() {
         return createdAt;
     }
 
-    private static EmailAddress requireEmail(EmailAddress email) {
+    private static EmailAddress requireEmail(@Nullable EmailAddress email) {
         if (email == null) {
             throw DomainValidation.invalid("email", "email must not be null");
         }
         return email;
     }
 
-    private static Money requireBalance(Money balance) {
+    private static Money requireBalance(@Nullable Money balance) {
         if (balance == null) {
             throw DomainValidation.invalid("balance", "balance must not be null");
         }

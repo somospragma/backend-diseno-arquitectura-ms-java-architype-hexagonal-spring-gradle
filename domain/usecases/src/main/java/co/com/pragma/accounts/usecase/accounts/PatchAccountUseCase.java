@@ -1,5 +1,6 @@
 package co.com.pragma.accounts.usecase.accounts;
 
+import org.jspecify.annotations.Nullable;
 import co.com.pragma.accounts.model.accounts.AccountNotFoundException;
 import co.com.pragma.accounts.model.accounts.AccountPatchCommand;
 import co.com.pragma.accounts.model.accounts.account.Account;
@@ -36,11 +37,11 @@ public class PatchAccountUseCase {
         return saved;
     }
 
-    private static boolean isPresent(String value) {
+    private static boolean isPresent(@Nullable String value) {
         return value != null && !value.isBlank();
     }
 
-    private static String presentOrNull(String value) {
+    private static @Nullable String presentOrNull(@Nullable String value) {
         return isPresent(value) ? value : null;
     }
 }

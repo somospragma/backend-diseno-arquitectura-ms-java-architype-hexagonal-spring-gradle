@@ -14,8 +14,8 @@ DEST="${ROOT}/contracts/bian"
 sha256() { if command -v sha256sum >/dev/null 2>&1; then sha256sum "$1" | cut -d' ' -f1; else shasum -a 256 "$1" | cut -d' ' -f1; fi; }
 
 mkdir -p "${DEST}/asyncapi"
-curl -fsSL "${BASE}/apis-iso20022_ext-ddd/oas3/yamls/CurrentAccount.yaml" -o "${DEST}/CurrentAccount.yaml"
-curl -fsSL "${BASE}/apis-iso20022_ext-ddd/asyncapi-3.x/yamls/CurrentAccount.yaml" -o "${DEST}/asyncapi/CurrentAccount.yaml"
+curl --proto '=https' --tlsv1.2 -fsSL "${BASE}/apis-iso20022_ext-ddd/oas3/yamls/CurrentAccount.yaml" -o "${DEST}/CurrentAccount.yaml"
+curl --proto '=https' --tlsv1.2 -fsSL "${BASE}/apis-iso20022_ext-ddd/asyncapi-3.x/yamls/CurrentAccount.yaml" -o "${DEST}/asyncapi/CurrentAccount.yaml"
 
 cat > "${DEST}/SOURCE" <<SRC
 repository: https://github.com/bian-official/public

@@ -40,6 +40,7 @@ class MonetaryAmountTest {
         assertEquals(a.hashCode(), b.hashCode());
         assertNotEquals(a, MonetaryAmount.of(new BigDecimal("2.5"), "EUR"));
         assertNotEquals(a, MonetaryAmount.of(new BigDecimal("2.6"), "USD"));
-        assertNotEquals(a, "2.5 USD");
+        Object otherType = "2.5 USD";
+        assertNotEquals(a, otherType);
     }
 }

@@ -1,5 +1,6 @@
 package co.com.pragma.accounts.model.accounts;
 
+import org.jspecify.annotations.Nullable;
 import java.math.BigDecimal;
 
 /**
@@ -7,5 +8,9 @@ import java.math.BigDecimal;
  * modifica. Valores crudos del borde: el agregado los valida.
  */
 public record AccountPatchCommand(
-    String holderName, String email, String accountType, BigDecimal balance, String status) {
+    @Nullable String holderName,
+    @Nullable String email,
+    @Nullable String accountType,
+    @Nullable BigDecimal balance,
+    @Nullable String status) {
 }
