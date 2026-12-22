@@ -26,7 +26,17 @@ class SqsMessageConsumerTest {
     /** Store en memoria: markIfFirst devuelve true solo la primera vez por clave. */
     private static IIdempotencyStore inMemoryStore() {
         java.util.Set<String> seen = java.util.concurrent.ConcurrentHashMap.newKeySet();
-        return (key, ttl) -> seen.add(key);
+        return new IIdempotencyStore() {
+            @Override
+            public boolean markIfFirst(String key, java.time.Duration ttl) {
+                return seen.add(key);
+            }
+
+            @Override
+            public boolean isMarked(String key) {
+                return seen.contains(key);
+            }
+        };
     }
 
     @Test
@@ -113,5 +123,46 @@ class SqsMessageConsumerTest {
         SqsMessageConsumer consumer = new SqsMessageConsumer(sqs, "q", m -> { }, inMemoryStore());
         consumer.start();
         consumer.stop(); // no debe lanzar
+    }
+
+    @Test
+    void failedMessageMustBeProcessedAgainOnRedeliveryAndNeverDeleted() {
+        SqsClient sqs = mock(SqsClient.class);
+        ConcurrentLinkedQueue<String> deleted = new ConcurrentLinkedQueue<>();
+        when(sqs.deleteMessage(any(DeleteMessageRequest.class))).thenAnswer(inv -> {
+            deleted.add(((DeleteMessageRequest) inv.getArgument(0)).receiptHandle());
+            return DeleteMessageResponse.builder().build();
+        });
+        AtomicInteger attempts = new AtomicInteger();
+
+        SqsMessageConsumer consumer = new SqsMessageConsumer(sqs, "q", m -> {
+            attempts.incrementAndGet();
+            throw new RuntimeException("boom");
+        }, inMemoryStore());
+
+        // SQS reentrega el mismo messageId mientras no se borre.
+        consumer.handleMessageIsolated(msg("1", "poison"));
+        consumer.handleMessageIsolated(msg("1", "poison"));
+
+        assertThat(attempts.get()).as("la reentrega se vuelve a procesar").isEqualTo(2);
+        assertThat(deleted).as("no se borra: la redrive policy lo debe llevar a la DLQ").isEmpty();
+    }
+
+    @Test
+    void processedMessageMustBeDeletedEvenIfItCannotBeRecorded() {
+        SqsClient sqs = mock(SqsClient.class);
+        ConcurrentLinkedQueue<String> deleted = new ConcurrentLinkedQueue<>();
+        when(sqs.deleteMessage(any(DeleteMessageRequest.class))).thenAnswer(inv -> {
+            deleted.add(((DeleteMessageRequest) inv.getArgument(0)).receiptHandle());
+            return DeleteMessageResponse.builder().build();
+        });
+        IIdempotencyStore store = mock(IIdempotencyStore.class);
+        when(store.markIfFirst(any(), any())).thenThrow(new IllegalStateException("redis caido"));
+
+        SqsMessageConsumer consumer = new SqsMessageConsumer(sqs, "q", m -> { }, store);
+
+        consumer.handleMessageIsolated(msg("1", "ok"));
+
+        assertThat(deleted).containsExactly("rh-1");
     }
 }
