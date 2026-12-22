@@ -38,4 +38,12 @@ class RedisIdempotencyStoreTest {
 
         assertThat(store.markIfFirst("dup", Duration.ofHours(1))).isFalse();
     }
+
+    @Test
+    void isMarkedOnlyReadsTheKey() {
+        StringRedisTemplate template = mock(StringRedisTemplate.class);
+        when(template.hasKey("k")).thenReturn(true);
+
+        assertThat(new RedisIdempotencyStore(template).isMarked("k")).isTrue();
+    }
 }

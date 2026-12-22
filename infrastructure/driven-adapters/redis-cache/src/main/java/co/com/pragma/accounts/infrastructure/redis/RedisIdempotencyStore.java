@@ -24,4 +24,9 @@ public class RedisIdempotencyStore implements IIdempotencyStore {
     public boolean markIfFirst(String key, Duration ttl) {
         return Boolean.TRUE.equals(redisTemplate.opsForValue().setIfAbsent(key, "1", ttl));
     }
+
+    @Override
+    public boolean isMarked(String key) {
+        return Boolean.TRUE.equals(redisTemplate.hasKey(key));
+    }
 }

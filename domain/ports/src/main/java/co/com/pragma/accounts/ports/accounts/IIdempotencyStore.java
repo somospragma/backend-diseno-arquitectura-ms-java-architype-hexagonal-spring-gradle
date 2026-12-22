@@ -11,4 +11,10 @@ import java.time.Duration;
 public interface IIdempotencyStore {
 
     boolean markIfFirst(String key, Duration ttl);
+
+    /**
+     * Consulta si la clave ya esta registrada, SIN registrarla. Permite registrar
+     * despues del efecto: marcar antes hace que un fallo se vea como duplicado.
+     */
+    boolean isMarked(String key);
 }

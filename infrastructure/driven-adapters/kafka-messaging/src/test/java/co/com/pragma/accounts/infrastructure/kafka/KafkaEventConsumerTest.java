@@ -16,7 +16,17 @@ class KafkaEventConsumerTest {
 
     private static IIdempotencyStore inMemoryStore() {
         java.util.Set<String> seen = java.util.concurrent.ConcurrentHashMap.newKeySet();
-        return (key, ttl) -> seen.add(key);
+        return new IIdempotencyStore() {
+            @Override
+            public boolean markIfFirst(String key, java.time.Duration ttl) {
+                return seen.add(key);
+            }
+
+            @Override
+            public boolean isMarked(String key) {
+                return seen.contains(key);
+            }
+        };
     }
 
     private ConsumerRecord<String, String> record(long offset) {
@@ -78,9 +88,17 @@ class KafkaEventConsumerTest {
         // Verifica que el store recibe el TTL de deduplicacion (6h).
         Acknowledgment ack = mock(Acknowledgment.class);
         Duration[] captured = new Duration[1];
-        IIdempotencyStore store = (key, ttl) -> {
-            captured[0] = ttl;
-            return true;
+        IIdempotencyStore store = new IIdempotencyStore() {
+            @Override
+            public boolean markIfFirst(String key, Duration ttl) {
+                captured[0] = ttl;
+                return true;
+            }
+
+            @Override
+            public boolean isMarked(String key) {
+                return false;
+            }
         };
         KafkaEventConsumer consumer = new KafkaEventConsumer(rec -> { }, store);
 
