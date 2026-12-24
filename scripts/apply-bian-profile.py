@@ -76,9 +76,24 @@ REST_FILES = [
 ]
 
 SKIP_DIRS = {"build", "bin", "target", ".gradle", ".git", "coverage-report", "node_modules"}
-# Los nombres entre comillas no se renombran: son nombres oficiales del contrato BIAN
-# (@JsonProperty("AccountStatus"), "Account") o textos de mensajes.
-TOKEN_RE = re.compile(r'(?<!")\b(' + "|".join(sorted(TOKEN_MAP, key=len, reverse=True)) + r')\b(?!")')
+TOKEN_RE = re.compile(r"\b(" + "|".join(sorted(TOKEN_MAP, key=len, reverse=True)) + r")\b")
+
+# Literales de cadena (bloques de texto y "..."): su contenido no se renombra. Ahi viven los
+# nombres oficiales del contrato BIAN (@JsonProperty("AccountStatus"), jsonPath("$.AccountStatus"))
+# y los textos de los mensajes.
+STRING_LITERAL_RE = re.compile(r'"""[\s\S]*?"""|"(?:\\.|[^"\\\n])*"')
+
+
+def outside_strings(text, fn):
+    """Aplica fn solo a los tramos fuera de literales de cadena."""
+    out, last = [], 0
+    for m in STRING_LITERAL_RE.finditer(text):
+        out.append(fn(text[last:m.start()]))
+        out.append(m.group(0))
+        last = m.end()
+    out.append(fn(text[last:]))
+    return "".join(out)
+
 
 
 class ProfileError(Exception):
@@ -94,7 +109,7 @@ def iter_files(root: Path):
 def rename_text(text: str) -> str:
     for old, new in PACKAGE_MAP:
         text = text.replace(f".{old}", f".{new}")
-    return TOKEN_RE.sub(lambda m: TOKEN_MAP[m.group(1)], text)
+    return outside_strings(text, lambda part: TOKEN_RE.sub(lambda m: TOKEN_MAP[m.group(1)], part))
 
 
 def rename_path(rel: Path) -> Path:
