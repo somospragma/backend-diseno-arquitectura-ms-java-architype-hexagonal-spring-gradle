@@ -44,14 +44,14 @@ jobs:
       - name: Mutation testing (domain)
         run: ./gradlew :domain:model:pitest :domain:usecases:pitest --no-daemon
       # Perfil BIAN: prueba del script y aplicacion sobre una copia temporal que se compila.
-      - name: Profile BIAN (apply script on a temp copy and compile)
+      - name: Profile BIAN (apply script on a temp copy and run its tests)
         run: |
           python3 -m unittest scripts/test_apply_bian_profile.py
           python3 scripts/apply-bian-profile.py --root . --check --dry-run
           rm -rf /tmp/accounts-bian && mkdir /tmp/accounts-bian
           tar --exclude=./build --exclude='*/build' --exclude=./.gradle --exclude=./.git -cf - . | tar -xf - -C /tmp/accounts-bian
           python3 scripts/apply-bian-profile.py --root /tmp/accounts-bian
-          (cd /tmp/accounts-bian && ./gradlew compileJava compileTestJava --no-daemon)
+          (cd /tmp/accounts-bian && ./gradlew test --no-daemon --continue)
       # SCA sobre el jar ejecutable: contiene las dependencias reales de runtime.
       - name: Dependency scan (trivy, HIGH/CRITICAL)
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
