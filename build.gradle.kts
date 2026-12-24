@@ -121,6 +121,22 @@ sonar {
     }
 }
 
+// Sonar lee el reporte del modulo y el agregado: las pruebas de integracion viven en
+// application/app-service y cubren clases de otros modulos.
+val aggregatedCoverageXml = layout.buildDirectory.file("reports/jacoco/jacocoRootReport/jacocoRootReport.xml")
+
+subprojects {
+    val moduleCoverageXml = layout.buildDirectory.file("reports/jacoco/test/jacocoTestReport.xml")
+    extensions.configure<org.sonarqube.gradle.SonarExtension> {
+        properties {
+            property(
+                "sonar.coverage.jacoco.xmlReportPaths",
+                listOf(moduleCoverageXml, aggregatedCoverageXml).joinToString(",") { it.get().asFile.absolutePath },
+            )
+        }
+    }
+}
+
 // Exclusiones sensatas de cobertura: clases sin logica que no tiene sentido
 // testear (arranque, DTOs/records, mappers generados, entidades, config/wiring).
 val coverageExcludes = listOf(
@@ -152,6 +168,11 @@ fun filteredClasses(): List<Any> = subprojects.map { sp ->
     sp.sourceSets.main.get().output.asFileTree.matching { exclude(coverageExcludes) }
 }
 
+// El filtro va sobre la FileCollection para que se evalue al ejecutar la tarea, despues de `test`.
+// Filtrar la lista al configurar la deja vacia en un checkout limpio y Gradle salta las dos tareas.
+fun executionFiles() = files(subprojects.map { it.layout.buildDirectory.file("jacoco/test.exec") })
+    .filter { it.exists() }
+
 tasks.register<JacocoReport>("jacocoRootReport") {
     description = "Reporte unificado de cobertura JaCoCo (con exclusiones sensatas)"
     group = "verification"
@@ -160,9 +181,7 @@ tasks.register<JacocoReport>("jacocoRootReport") {
     additionalSourceDirs.setFrom(subprojects.map { it.sourceSets.main.get().allSource.srcDirs })
     sourceDirectories.setFrom(subprojects.map { it.sourceSets.main.get().allSource.srcDirs })
     classDirectories.setFrom(filteredClasses())
-    executionData.setFrom(subprojects.map {
-        it.layout.buildDirectory.file("jacoco/test.exec")
-    }.filter { it.get().asFile.exists() })
+    executionData.setFrom(executionFiles())
 
     reports {
         xml.required.set(true)
@@ -178,9 +197,7 @@ tasks.register<JacocoCoverageVerification>("jacocoRootCoverageVerification") {
 
     sourceDirectories.setFrom(subprojects.map { it.sourceSets.main.get().allSource.srcDirs })
     classDirectories.setFrom(filteredClasses())
-    executionData.setFrom(subprojects.map {
-        it.layout.buildDirectory.file("jacoco/test.exec")
-    }.filter { it.get().asFile.exists() })
+    executionData.setFrom(executionFiles())
 
     violationRules {
         rule {
