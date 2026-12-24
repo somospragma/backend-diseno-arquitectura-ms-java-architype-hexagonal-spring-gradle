@@ -13,9 +13,11 @@ import org.slf4j.LoggerFactory;
 import org.slf4j.MDC;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
 /**
  * Manejo de errores centralizado en formato RFC 7807 (Problem Details) con
@@ -47,6 +49,22 @@ public class ApiExceptionHandler {
         return problem(HttpStatus.BAD_REQUEST, "Validation error",
             ErrorCatalog.VALIDATION_ERROR.defaultMessage(), request,
             ErrorCatalog.VALIDATION_ERROR.code(), meta);
+    }
+
+    /** Cuerpo ilegible (JSON mal formado o ausente). No se devuelve el detalle del parser. */
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public ProblemDetail handleUnreadableBody(HttpMessageNotReadableException ex, HttpServletRequest request) {
+        return problem(HttpStatus.BAD_REQUEST, "Invalid request",
+            ErrorCatalog.VALIDATION_ERROR.defaultMessage(), request,
+            ErrorCatalog.VALIDATION_ERROR.code(), Map.of());
+    }
+
+    /** Parametro de ruta o de consulta que no se puede convertir a su tipo (por ejemplo page=abc). */
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    public ProblemDetail handleTypeMismatch(MethodArgumentTypeMismatchException ex, HttpServletRequest request) {
+        return problem(HttpStatus.BAD_REQUEST, "Invalid request",
+            ErrorCatalog.VALIDATION_ERROR.defaultMessage(), request,
+            ErrorCatalog.VALIDATION_ERROR.code(), Map.of(ex.getName(), "invalid value"));
     }
 
     @ExceptionHandler(IllegalArgumentException.class)

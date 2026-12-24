@@ -5,8 +5,7 @@ import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.http.HttpMethod;
-import org.springframework.web.servlet.function.RequestPredicates;
+import org.springframework.web.servlet.function.RequestPredicate;
 import org.springframework.web.servlet.function.RouterFunction;
 import org.springframework.web.servlet.function.RouterFunctions;
 import org.springframework.web.servlet.function.ServerRequest;
@@ -32,10 +31,11 @@ public class AccountQueryRouter {
 
     @Bean
     public RouterFunction<ServerResponse> accountQueryRoute() {
-        return RouterFunctions.route(
-            RequestPredicates.method(HttpMethod.valueOf("QUERY"))
-                .and(RequestPredicates.path(SEARCH_PATH)),
-            this::search);
+        // Predicado propio a proposito: springdoc interpreta method(QUERY) al armar el documento
+        // OpenAPI y /v3/api-docs responde 500. Los predicados que no reconoce los ignora.
+        RequestPredicate queryOnSearchPath =
+            request -> "QUERY".equals(request.method().name()) && SEARCH_PATH.equals(request.path());
+        return RouterFunctions.route(queryOnSearchPath, this::search);
     }
 
     private ServerResponse search(ServerRequest request) throws Exception {
