@@ -103,6 +103,8 @@ class HexagonalArchitectureTest {
             .that().resideInAPackage("..infrastructure.entrypoint..")
             .and().haveSimpleNameEndingWith("Controller")
             .should().beAnnotatedWith("org.springframework.web.bind.annotation.RestController")
+            // El perfil BIAN borra el controller REST simple: la regla puede quedar sin clases.
+            .allowEmptyShould(true)
             .check(classes);
     }
 

@@ -76,7 +76,9 @@ REST_FILES = [
 ]
 
 SKIP_DIRS = {"build", "bin", "target", ".gradle", ".git", "coverage-report", "node_modules"}
-TOKEN_RE = re.compile(r"\b(" + "|".join(sorted(TOKEN_MAP, key=len, reverse=True)) + r")\b")
+# Los nombres entre comillas no se renombran: son nombres oficiales del contrato BIAN
+# (@JsonProperty("AccountStatus"), "Account") o textos de mensajes.
+TOKEN_RE = re.compile(r'(?<!")\b(' + "|".join(sorted(TOKEN_MAP, key=len, reverse=True)) + r')\b(?!")')
 
 
 class ProfileError(Exception):
