@@ -36,7 +36,7 @@ dependencies {
 
 protobuf {
     protoc {
-        artifact = "com.google.protobuf:protoc:4.37.0"
+        artifact = "com.google.protobuf:protoc:4.37.1"
     }
     plugins {
         // Plugin de gRPC Java (stubs bloqueantes/async estandar).

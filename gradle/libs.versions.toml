@@ -4,7 +4,7 @@ spring-dependency-management = "1.1.7"
 lombok = "1.18.48"
 mapstruct = "1.6.3"
 archunit = "1.5.1"
-springdoc = "3.3.0"
+springdoc = "3.3.1"
 resilience4j = "2.4.0"
 jspecify = "1.0.1"
 pitest = "1.19.0"
@@ -42,7 +42,7 @@ boot-starter-data-redis = { module = "org.springframework.boot:spring-boot-start
 caffeine = { module = "com.github.ben-manes.caffeine:caffeine" }
 
 # AWS SDK v2 (Dynamo, SQS, SNS) — clientes sincronos
-awssdk-bom = { module = "software.amazon.awssdk:bom", version = "2.61.3" }
+awssdk-bom = { module = "software.amazon.awssdk:bom", version = "2.61.7" }
 awssdk-dynamodb = { module = "software.amazon.awssdk:dynamodb" }
 awssdk-dynamodb-enhanced = { module = "software.amazon.awssdk:dynamodb-enhanced" }
 awssdk-sqs = { module = "software.amazon.awssdk:sqs" }
@@ -59,7 +59,7 @@ grpc-netty-shaded = { module = "io.grpc:grpc-netty-shaded" }
 grpc-services = { module = "io.grpc:grpc-services" }
 grpc-inprocess = { module = "io.grpc:grpc-inprocess" }
 grpc-testing = { module = "io.grpc:grpc-testing" }
-protobuf-java = { module = "com.google.protobuf:protobuf-java", version = "4.37.0" }
+protobuf-java = { module = "com.google.protobuf:protobuf-java", version = "4.37.1" }
 tomcat-annotations-api = { module = "org.apache.tomcat:annotations-api", version = "6.0.53" }
 
 # Null-safety
