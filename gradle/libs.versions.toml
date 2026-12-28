@@ -15,7 +15,7 @@ owasp-dependencycheck = "13.1.0"
 jqwik = "1.10.2"
 # pw-iso20022 SRU2025-10.4.0: verificada en Maven Central; su jar contiene MxCamt05300113 y MxCamt05300108 (camt.053 v13 y v08). Misma version en Gradle y Maven.
 # Si CI no la resuelve, actualizar a la ultima SRU de https://central.sonatype.com/artifact/com.prowidesoftware/pw-iso20022
-prowide-iso20022 = "SRU2025-10.4.0"
+prowide-iso20022 = "SRU2025-10.4.2"
 
 [libraries]
 # Spring Boot starters (imperativos / MVC)
